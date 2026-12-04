@@ -10,9 +10,9 @@ The saved graph caps execution at eight steps, the length of its longest branch.
 
 ## Create the graph
 
-1. Open **Graphs → New graph** in the OpenServ organization that issued your Melit API key. Name the graph **Melit Negotiation** and choose `gpt-6-luna` for agent steps. [OpenServ Graphs](https://console.openserv.ai/graphs)
+1. Open **Graphs → New graph** in the OpenServ workspace that will own the graph. Name it **Melit Negotiation** and choose `gpt-6-luna` for agent steps. [OpenServ Graphs](https://console.openserv.ai/graphs)
 2. Paste the system prompt and both schemas below into the console. Generate the graph and check that the counteroffer agent sits on the offer path and the script nodes handle price arithmetic.
-3. Copy the public `gr_` ID from the graph settings. Set `SERV_NEGOTIATION_GRAPH_ID=gr_…` in Melit's server environment and restart or redeploy the app. Use the existing `OPENSERV_API_KEY` (or `SERV_API_KEY`).
+3. Copy the public `gr_` ID from the graph settings. Set `SERV_NEGOTIATION_GRAPH_ID=gr_…` in Melit's server environment. Set `OPENSERV_GRAPH_API_KEY` to a key from the graph's workspace if it uses a dedicated credential. Melit uses `OPENSERV_API_KEY` or `SERV_API_KEY` when the dedicated key is unset. Restart or redeploy the app.
 
 ## System prompt
 

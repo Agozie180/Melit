@@ -23,6 +23,7 @@ describe("Graph Sharding negotiation", () => {
     fetchGraph.mockReset();
     vi.stubGlobal("fetch", fetchGraph);
     vi.stubEnv("SERV_NEGOTIATION_GRAPH_ID", "gr_melit_test");
+    vi.stubEnv("OPENSERV_GRAPH_API_KEY", undefined);
     vi.stubEnv("OPENSERV_API_KEY", "test-key");
     vi.stubEnv("MELIT_PAYMENT_MODE", "simulated");
     vi.stubEnv("KV_REST_API_URL", "");
@@ -35,6 +36,7 @@ describe("Graph Sharding negotiation", () => {
   });
 
   it("calls the saved graph, reports its run ID, and applies the server's price cap", async () => {
+    vi.stubEnv("OPENSERV_GRAPH_API_KEY", "graph-key");
     const proposal = { action: "accept", offerPrice: 129, reasoning: ["Take the posted price."], confidence: 0.8 };
     fetchGraph.mockResolvedValueOnce(Response.json({
       object: "response",
@@ -47,7 +49,7 @@ describe("Graph Sharding negotiation", () => {
     expect(fetchGraph).toHaveBeenCalledOnce();
     const [url, request] = fetchGraph.mock.calls[0];
     expect(url).toBe("https://inference-api.openserv.ai/v1/responses");
-    expect(request).toMatchObject({ method: "POST", headers: { Authorization: "Bearer test-key" } });
+    expect(request).toMatchObject({ method: "POST", headers: { Authorization: "Bearer graph-key" } });
     const { model, instructions } = JSON.parse(String(request?.body));
     expect(model).toBe("gr_melit_test");
     expect(JSON.parse(instructions)).toMatchObject({
@@ -80,6 +82,7 @@ describe("Graph Sharding negotiation", () => {
     const events = await negotiate(list);
 
     expect(fetchGraph).toHaveBeenCalled();
+    expect(fetchGraph.mock.calls[0]?.[1]?.headers).toMatchObject({ Authorization: "Bearer test-key" });
     const round = events.find((event) => event.type === "round");
     expect(round?.round.decision).toMatchObject({
       source: "fallback",

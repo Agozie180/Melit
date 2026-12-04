@@ -22,7 +22,8 @@ const GraphResponse = z.object({
 
 class GraphShardingAdapter implements ReasoningAdapter {
   readonly provider = "SERV Graph Sharding";
-  private readonly apiKey = process.env.OPENSERV_API_KEY || process.env.SERV_API_KEY;
+  private readonly apiKey =
+    process.env.OPENSERV_GRAPH_API_KEY || process.env.OPENSERV_API_KEY || process.env.SERV_API_KEY;
 
   constructor(readonly model: string) {}
 
@@ -34,7 +35,7 @@ class GraphShardingAdapter implements ReasoningAdapter {
     if (!/^gr_[A-Za-z0-9_-]+$/.test(this.model)) {
       throw new ReasoningError("SERV_NEGOTIATION_GRAPH_ID must be an OpenServ gr_ ID");
     }
-    if (!this.apiKey) throw new ReasoningError("OPENSERV_API_KEY is not set");
+    if (!this.apiKey) throw new ReasoningError("Set OPENSERV_GRAPH_API_KEY or OPENSERV_API_KEY");
     if (!graphInput) throw new ReasoningError("SERV Graph Sharding requires structured round input");
 
     const signal = AbortSignal.timeout(SERV_TIMEOUT_MS);
