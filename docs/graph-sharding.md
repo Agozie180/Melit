@@ -4,7 +4,7 @@ Melit runs a saved OpenServ graph for each negotiation round when `SERV_NEGOTIAT
 
 ## Verified run
 
-On 4 December 2026, Melit's negotiation adapter sent a mock wireless-earbuds round to `gr_fd84e60fc003470c`. Jev selected the offer branch and GPT-6-Luna proposed **$81.40** against a **$129.00** ask. The eight-step run used 4,748 input tokens and 236 output tokens, and OpenServ recorded **$0.000607** in inference costs. The sample exercised the price proposal stage. [Completed OpenServ run](https://console.openserv.ai/graphs?graph=6b1294d6e160a7cb115e49b4&run=f8aced57-ae3b-4fa4-a1c8-24c4a849a483)
+On 4 December 2026, Melit's negotiation adapter sent a mock wireless-earbuds round to `gr_fd84e60fc003470c`. Jev selected the offer branch and GPT-6-Luna proposed **$81.40** against a **$129.00** ask. The eight-step run used 4,748 input tokens and 236 output tokens, and OpenServ recorded **$0.000607** in inference costs. The sample exercised the price proposal stage. [OpenServ console run (workspace sign-in)](https://console.openserv.ai/graphs?graph=6b1294d6e160a7cb115e49b4&run=f8aced57-ae3b-4fa4-a1c8-24c4a849a483)
 
 The saved graph caps execution at eight steps, the length of its longest branch. Its five stored step prompts total 544 characters after editing. The run used zero Shadow Agent calls. [Saved graph definition](./openserv/melit-negotiation.graph.json) · [Run input, decision, and usage](./openserv/melit-verification-run.json)
 
@@ -104,8 +104,8 @@ Shard the round into these steps.
 
 1. For a local demo with simulated receipts, set `MELIT_PAYMENT_MODE=simulated` and run `npm run dev`. Save **Wireless Earbuds** on the shopping list with a **$120** maximum and quantity **1**. Choose **Save more** and start a negotiation.
 2. Open the reasoning trail on a **SERV Graph Sharding** round and match its run ID in the graph's **Runs** panel. Check the executed steps and the final output. Capture the graph canvas and the completed run for the X post.
-3. Post with the screenshot or video and tag **@openservai**. Use **Kite** and the original **Melit** project in the submission form. The form asks for your name and email, original submission contact, repository URL, OpenServ organization ID, project link, X post URL and data collection setting. [Expansion round form](https://openserv.typeform.com/to/jPamvEJA)
+3. Use the public repository and the console images for your expansion round entry. [Submission details and deadline](../SUBMISSION.md#expansion-round)
 
 ### Draft X post for the verified run
 
-> Melit runs on @openservai Graph Sharding. Scripts bound offers, Jev picks the route, and GPT-6-Luna prices counteroffers. A verified round proposed $81.40 against a $129 ask and cost $0.000607 in inference. #SERVHackathon
+> Melit uses @openservai Graph Sharding for each negotiation round. Scripts set price bounds, Jev picks offer, accept, or walk, and GPT-6-Luna prices counteroffers. The verified round offered $81.40 on a $129 ask. #SERVHackathon https://github.com/Agozie180/Melit

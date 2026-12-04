@@ -10,7 +10,13 @@
 
 ## Expansion round
 
-Melit uses Graph Sharding for negotiation. Scripts compute price bounds and validate the result, Jev chooses whether to offer, accept, or walk away, and GPT-6-Luna explains the decision and prices counteroffers. The verified API run for mock wireless earbuds completed eight steps and proposed **$81.40** against a **$129.00** ask at an inference cost of **$0.000607**. [Completed OpenServ run](https://console.openserv.ai/graphs?graph=6b1294d6e160a7cb115e49b4&run=f8aced57-ae3b-4fa4-a1c8-24c4a849a483) · [Graph setup and X draft](./docs/graph-sharding.md)
+With Graph Sharding configured, Melit sends each eligible negotiation round to OpenServ. Scripts compute price bounds and validate the result, Jev chooses whether to offer, accept, or walk away, and GPT-6-Luna explains the decision and prices counteroffers. The verified API run for mock wireless earbuds completed eight steps and proposed **$81.40** against a **$129.00** ask at an inference cost of **$0.000607**. [Public run record](./docs/openserv/melit-verification-run.json) · [OpenServ console run (workspace sign-in)](https://console.openserv.ai/graphs?graph=6b1294d6e160a7cb115e49b4&run=f8aced57-ae3b-4fa4-a1c8-24c4a849a483)
+
+Use **Kite** as the track and **Melit** as the original and current project name. Enter the public repository as the GitHub repository URL and the project URL. It contains the saved graph and verification record. The hosted demo currently uses standard SERV Reasoning. [Public repository](https://github.com/Agozie180/Melit) · [Saved graph definition](./docs/openserv/melit-negotiation.graph.json)
+
+Post the X draft with the negotiation workflow image first, followed by the completed run and counteroffer images. Tag **@openservai** and paste the X post URL into the form. Use the workflow image for the optional console screenshot upload. The form also asks for the original Hackathon 02 submission email or X handle, the OpenServ organization ID, and the project's data collection setting. [X post draft](./docs/graph-sharding.md#draft-x-post-for-the-verified-run) · [Expansion round form](https://openserv.typeform.com/to/jPamvEJA)
+
+Submissions close **15 December 2026 at 23:59 UTC**. [Expansion round brief](https://www.openserv.ai/hackathon-2-expansion-round)
 
 ## Write-up (~150 words)
 
