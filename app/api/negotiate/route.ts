@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { runShopping } from "@/lib/negotiation/run";
-import { getReasoningAdapter } from "@/lib/adapters/reasoning";
+import { getNegotiationReasoningAdapter } from "@/lib/adapters/graph-sharding";
 import { ndjsonResponse } from "@/lib/server/stream";
 import { loadDemoState } from "@/lib/server/demo-state";
 import { purchaseHooks } from "@/lib/server/purchase-scope";
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
   const hooks = scopeId ? purchaseHooks(scopeId, list) : {};
   return withRemaining(
     ndjsonResponse(
-      runShopping(request, ledger, getReasoningAdapter(), undefined, { profile: parseProfile(profile), reviews }, list, hooks),
+      runShopping(request, ledger, getNegotiationReasoningAdapter(), undefined, { profile: parseProfile(profile), reviews }, list, hooks),
     ),
     remaining,
   );

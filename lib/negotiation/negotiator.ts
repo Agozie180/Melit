@@ -104,13 +104,13 @@ export function openingShare(aggressiveness: number, priority: Priority): number
   return priority === "save" ? 0.86 - 0.24 * aggressiveness : 0.95 - 0.12 * aggressiveness;
 }
 
-export function buildUserMessage(ctx: NegotiationContext): string {
+function buildRoundInput(ctx: NegotiationContext) {
   const listCap = ctx.listMaxPriceCents ?? Number.POSITIVE_INFINITY;
   const ceiling = Math.min(hardCeiling(ctx), listCap);
   const profile = ctx.profile ?? DEFAULT_PROFILE;
   const walkAway = walkAwayCents(ctx);
   const lastOffer = [...ctx.history].reverse().find((h) => h.melitAction === "offer");
-  const payload = {
+  return {
     item: ctx.item.name,
     seller: ctx.item.sellerName,
     sellerStyle: ctx.item.personality,
@@ -158,7 +158,19 @@ export function buildUserMessage(ctx: NegotiationContext): string {
         : null,
     })),
   };
-  return `Decide Melit's next move.\n${JSON.stringify(payload, null, 2)}`;
+}
+
+function formatUserMessage(input: ReturnType<typeof buildRoundInput>): string {
+  return `Decide Melit's next move.\n${JSON.stringify(input, null, 2)}`;
+}
+
+export function buildUserMessage(ctx: NegotiationContext): string {
+  return formatUserMessage(buildRoundInput(ctx));
+}
+
+function isOnShoppingList(ctx: NegotiationContext): boolean {
+  const item = normalizeItemName(ctx.item.name);
+  return ctx.shoppingList?.some((row) => normalizeItemName(row.name) === item) ?? false;
 }
 
 /** Deterministic fallback used when SERV is unavailable or returns invalid output. */
@@ -213,10 +225,7 @@ export function applyGuardrails(
   const lastOffer = [...ctx.history].reverse().find((h) => h.melitAction === "offer")?.melitOfferCents ?? 0;
   let { action, offerPriceCents } = d;
 
-  const onList = Boolean(
-    ctx.shoppingList?.some((row) => normalizeItemName(row.name) === normalizeItemName(ctx.item.name)),
-  );
-  if (!onList && action !== "walk") {
+  if (!isOnShoppingList(ctx) && action !== "walk") {
     guardrails.push("This item is not on your shopping list: walking away.");
     return { ...d, action: "walk", offerPriceCents: 0, guardrails };
   }
@@ -284,11 +293,32 @@ export function applyGuardrails(
 export async function decide(ctx: NegotiationContext, reasoner: ReasoningAdapter): Promise<NegotiationDecision> {
   let fallbackReason: string;
   try {
+    const input = buildRoundInput(ctx);
     const result = await reasoner.completeJson({
       system: SYSTEM_PROMPT,
-      user: buildUserMessage(ctx),
+      user: formatUserMessage(input),
       schemaName: "melit_negotiation_decision",
       schema: DECISION_JSON_SCHEMA as unknown as Record<string, unknown>,
+      graphInput: {
+        currentAskUsd: input.currentAskUsd,
+        marketReferencePriceUsd: input.marketReferencePriceUsd,
+        hardCeilingUsd: input.hardCeilingUsd,
+        walkAwayPriceUsd: input.walkAwayPriceUsd,
+        lastMelitOfferUsd: input.lastMelitOfferUsd,
+        suggestedOpeningOfferUsd: input.suggestedOpeningOfferUsd,
+        quantityRemaining: input.quantityRemaining,
+        onShoppingList: isOnShoppingList(ctx),
+        userPriority: input.userPriority,
+        isFinalRound: input.isFinalRound,
+        context: JSON.stringify({
+          item: input.item,
+          sellerStyle: input.sellerStyle,
+          round: input.round,
+          strategyProfile: input.strategyProfile,
+          sellerReputation: input.sellerReputation,
+          history: input.history,
+        }),
+      },
     });
     const parsed = DecisionSchema.safeParse(result.json);
     if (parsed.success) {
@@ -299,6 +329,7 @@ export async function decide(ctx: NegotiationContext, reasoner: ReasoningAdapter
         confidence: parsed.data.confidence,
         source: "serv",
         model: result.model,
+        ...(result.graphRun ? { graphRun: result.graphRun } : {}),
       });
     }
     fallbackReason = `SERV output failed schema validation: ${parsed.error.issues[0]?.message ?? "invalid"}`;

@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { getAgentIdentity } from "@/lib/adapters/identity";
-import { getReasoningAdapter } from "@/lib/adapters/reasoning";
+import { getNegotiationReasoningAdapter } from "@/lib/adapters/graph-sharding";
 import { getReppoClient } from "@/lib/adapters/reppo";
 import { publicCatalog } from "@/lib/market/catalog";
 import { MELIT_FEE_RATE, WEEKLY_CAP_CENTS } from "@/lib/money";
@@ -11,7 +11,7 @@ import { KITE_TESTNET, testnetScale } from "@/lib/kite/config";
 export async function GET() {
   // Env-dependent status must be read per request, not baked in at build time.
   await connection();
-  const reasoner = getReasoningAdapter();
+  const reasoner = getNegotiationReasoningAdapter();
   const mode = paymentMode();
   return Response.json({
     identity: await getAgentIdentity(),

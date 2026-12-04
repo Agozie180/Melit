@@ -5,28 +5,34 @@
 // key, a required system message, and an optional strict `response_format: json_schema`.
 // The adapter only returns raw model JSON; validation and fallbacks live in the negotiator.
 
+import type { GraphRun } from "../types";
+
 export interface ReasoningResult {
   /** Parsed JSON object returned by the model (still unvalidated). */
   json: unknown;
   model: string;
+  graphRun?: GraphRun;
+}
+
+export interface ReasoningRequest {
+  system: string;
+  user: string;
+  schemaName: string;
+  schema: Record<string, unknown>;
+  graphInput?: Record<string, unknown>;
 }
 
 export interface ReasoningAdapter {
   readonly provider: string;
   readonly model: string;
   readonly configured: boolean;
-  completeJson(args: {
-    system: string;
-    user: string;
-    schemaName: string;
-    schema: Record<string, unknown>;
-  }): Promise<ReasoningResult>;
+  completeJson(args: ReasoningRequest): Promise<ReasoningResult>;
 }
 
 export class ReasoningError extends Error {}
 
-const SERV_BASE_URL = "https://inference-api.openserv.ai/v1";
-const TIMEOUT_MS = 25_000;
+export const SERV_BASE_URL = "https://inference-api.openserv.ai/v1";
+export const SERV_TIMEOUT_MS = 25_000;
 /** Cap completion size so strict json_schema does not bump max_tokens past the model limit (128k). */
 const DEFAULT_MAX_COMPLETION_TOKENS = 2048;
 
@@ -59,16 +65,11 @@ export class ServReasoningAdapter implements ReasoningAdapter {
     return Boolean(this.apiKey);
   }
 
-  async completeJson(args: {
-    system: string;
-    user: string;
-    schemaName: string;
-    schema: Record<string, unknown>;
-  }): Promise<ReasoningResult> {
+  async completeJson(args: ReasoningRequest): Promise<ReasoningResult> {
     if (!this.apiKey) throw new ReasoningError("OPENSERV_API_KEY is not set");
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), SERV_TIMEOUT_MS);
     let res: Response;
     try {
       res = await fetch(`${this.baseUrl}/chat/completions`, {
@@ -93,7 +94,7 @@ export class ServReasoningAdapter implements ReasoningAdapter {
         }),
       });
     } catch (err) {
-      const msg = (err as Error).name === "AbortError" ? `timed out after ${TIMEOUT_MS / 1000}s` : (err as Error).message;
+      const msg = (err as Error).name === "AbortError" ? `timed out after ${SERV_TIMEOUT_MS / 1000}s` : (err as Error).message;
       throw new ReasoningError(`SERV request failed: ${msg}`);
     } finally {
       clearTimeout(timer);

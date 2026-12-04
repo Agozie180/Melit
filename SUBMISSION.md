@@ -8,6 +8,10 @@
 
 **Live demo:** https://melit.vercel.app/
 
+## Expansion round
+
+Melit uses Graph Sharding for negotiation. Scripts compute price bounds and validate the result, Jev chooses whether to offer, accept, or walk away, and GPT-6-Luna explains the decision and prices counteroffers. The verified API run for mock wireless earbuds completed eight steps and proposed **$81.40** against a **$129.00** ask at an inference cost of **$0.000607**. [Completed OpenServ run](https://console.openserv.ai/graphs?graph=6b1294d6e160a7cb115e49b4&run=f8aced57-ae3b-4fa4-a1c8-24c4a849a483) · [Graph setup and X draft](./docs/graph-sharding.md)
+
 ## Write-up (~150 words)
 
 Melit is a shopping agent that **negotiates first** and **pays only if server code allows it**. Each negotiation round calls **SERV Reasoning** (`melit-negotiator-v3`, strict JSON schema). The UI labels **SERV Reasoning** or **Fallback heuristic** so judges see when the model did not answer. Feedback after purchase can call SERV (`melit-learner-v1`).

@@ -118,6 +118,8 @@ Most people pay the list price. They don't negotiate because it's awkward, and t
 
 ## How SERV Reasoning is used
 
+For the expansion round, Melit verified a live OpenServ Graph Sharding round on 4 December 2026. The graph proposed **$81.40** against a **$129.00** ask for mock wireless earbuds, and OpenServ recorded **$0.000607** in inference costs. When configured, each graph round shows its OpenServ run ID in the feed. [Graph setup](./docs/graph-sharding.md) · [Recorded run](./docs/openserv/melit-verification-run.json)
+
 SERV Reasoning is OpenServ's reasoning layer. It's wire-compatible with the OpenAI Chat Completions API, so Melit calls it with plain `fetch` (`lib/adapters/reasoning.ts`):
 
 ```

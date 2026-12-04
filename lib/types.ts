@@ -46,6 +46,11 @@ export interface LedgerEntry {
   sig: string;
 }
 
+export interface GraphRun {
+  graphId: string;
+  runId: string | null;
+}
+
 export interface NegotiationDecision {
   action: "offer" | "accept" | "walk";
   offerPriceCents: number;
@@ -54,6 +59,7 @@ export interface NegotiationDecision {
   source: "serv" | "fallback";
   fallbackReason?: string;
   model?: string;
+  graphRun?: GraphRun;
   guardrails: string[];
 }
 

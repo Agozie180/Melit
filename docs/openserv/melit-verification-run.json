@@ -1,0 +1,88 @@
+{
+  "graphId": "gr_fd84e60fc003470c",
+  "runId": "f8aced57-ae3b-4fa4-a1c8-24c4a849a483",
+  "consoleUrl": "https://console.openserv.ai/graphs?graph=6b1294d6e160a7cb115e49b4&run=f8aced57-ae3b-4fa4-a1c8-24c4a849a483",
+  "status": "completed",
+  "source": "api",
+  "createdAt": "2026-12-04T17:47:52.316Z",
+  "completedAt": "2026-12-04T17:47:56.413Z",
+  "inputAdapted": false,
+  "input": {
+    "currentAskUsd": 129,
+    "marketReferencePriceUsd": 110,
+    "hardCeilingUsd": 120,
+    "walkAwayPriceUsd": 115,
+    "lastMelitOfferUsd": null,
+    "suggestedOpeningOfferUsd": 81.4,
+    "quantityRemaining": 1,
+    "onShoppingList": true,
+    "userPriority": "save",
+    "isFinalRound": false,
+    "context": "{\"item\":\"Wireless Earbuds\",\"sellerStyle\":\"flexible\",\"round\":1,\"strategyProfile\":{\"aggressiveness\":0.5,\"walkAwayThresholdOfMarket\":1.05,\"profilePriority\":\"save\",\"notes\":[],\"updatesApplied\":0},\"sellerReputation\":null,\"history\":[]}"
+  },
+  "output": {
+    "action": "offer",
+    "offerPrice": 81.4,
+    "reasoning": [
+      "This opening offer leaves room to negotiate while respecting my budget.",
+      "I’m happy to work toward a fair price for these earbuds."
+    ],
+    "confidence": 0.72
+  },
+  "usage": {
+    "promptTokens": 4748,
+    "completionTokens": 236,
+    "reasoningTokens": 100,
+    "totalTokens": 4984,
+    "cachedTokens": 0,
+    "costCents": 0.0607,
+    "costUsd": 0.000607
+  },
+  "steps": [
+    {
+      "id": "compute_round_bounds",
+      "kind": "script",
+      "status": "success"
+    },
+    {
+      "id": "compute_ask_above_limit",
+      "kind": "script",
+      "status": "success"
+    },
+    {
+      "id": "select_round_action",
+      "kind": "prompt",
+      "status": "success",
+      "case": "offer",
+      "model": "jev-latest"
+    },
+    {
+      "id": "explain_offer_route",
+      "kind": "prompt",
+      "status": "success",
+      "model": "gpt-6-luna"
+    },
+    {
+      "id": "propose_counteroffer",
+      "kind": "prompt",
+      "status": "success",
+      "model": "gpt-6-luna"
+    },
+    {
+      "id": "normalize_round_response",
+      "kind": "script",
+      "status": "success"
+    },
+    {
+      "id": "route_normalized_action",
+      "kind": "script",
+      "status": "success",
+      "case": "offer"
+    },
+    {
+      "id": "return_offer_response",
+      "kind": "script",
+      "status": "success"
+    }
+  ]
+}

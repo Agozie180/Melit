@@ -22,6 +22,7 @@ const PERSONALITY: Record<string, string> = {
 
 function RoundView({ round }: { round: NegotiationRound }) {
   const d = round.decision;
+  const provider = d.graphRun ? "SERV Graph Sharding" : "SERV Reasoning";
   const actionLabel =
     d.action === "offer" ? `Offers ${formatUsd(d.offerPriceCents)}` : d.action === "accept" ? `Accepts ${formatUsd(d.offerPriceCents)}` : "Walks away";
   return (
@@ -32,7 +33,7 @@ function RoundView({ round }: { round: NegotiationRound }) {
         <span aria-hidden>→</span>
         <span className="font-semibold">Melit {actionLabel.toLowerCase()}</span>
         <span className="ml-auto flex gap-1.5">
-          {d.source === "serv" ? <Badge tone="violet">SERV Reasoning</Badge> : <Badge tone="amber">Fallback heuristic</Badge>}
+          {d.source === "serv" ? <Badge tone="violet">{provider}</Badge> : <Badge tone="amber">Fallback heuristic</Badge>}
           <Badge>{Math.round((d.confidence ?? 0) * 100)}% sure</Badge>
         </span>
       </div>
@@ -58,8 +59,9 @@ function RoundView({ round }: { round: NegotiationRound }) {
           </div>
         )}
         <p className="mt-2 text-xs text-neutral-500">
-          {d.source === "serv" ? `Decided by SERV Reasoning (${d.model ?? "model"}), validated with zod.` : `Fallback because: ${d.fallbackReason ?? "unknown"}`}
+          {d.source === "serv" ? `Proposed by ${provider} (${d.model ?? "model"}), validated with zod.` : `Fallback because: ${d.fallbackReason ?? "unknown"}`}
         </p>
+        {d.graphRun?.runId && <p className="mt-1 break-all text-xs text-neutral-500">OpenServ run {d.graphRun.runId}</p>}
       </details>
 
       {round.seller && (
