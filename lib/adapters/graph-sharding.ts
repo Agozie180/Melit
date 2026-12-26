@@ -25,7 +25,15 @@ class GraphShardingAdapter implements ReasoningAdapter {
   private readonly apiKey =
     process.env.OPENSERV_GRAPH_API_KEY || process.env.OPENSERV_API_KEY || process.env.SERV_API_KEY;
 
+  // The route creates a fresh adapter for each negotiation.
+  private outage?: string;
+
   constructor(readonly model: string) {}
+
+  private stopForThisNegotiation(reason: string): never {
+    this.outage = reason;
+    throw new ReasoningError(reason);
+  }
 
   get configured(): boolean {
     return Boolean(this.apiKey);
@@ -38,21 +46,40 @@ class GraphShardingAdapter implements ReasoningAdapter {
     if (!this.apiKey) throw new ReasoningError("Set OPENSERV_GRAPH_API_KEY or OPENSERV_API_KEY");
     if (!graphInput) throw new ReasoningError("SERV Graph Sharding requires structured round input");
 
-    const signal = AbortSignal.timeout(SERV_TIMEOUT_MS);
-    const response = await fetch(`${SERV_BASE_URL}/responses`, {
-      method: "POST",
-      signal,
-      redirect: "error",
-      headers: { Authorization: `Bearer ${this.apiKey}`, "Content-Type": "application/json" },
-      // Graphs read JSON from instructions and use the output schema saved in the console.
-      body: JSON.stringify({ model: this.model, instructions: JSON.stringify(graphInput) }),
-    }).catch(() => {
-      const reason = signal.aborted ? `timed out after ${SERV_TIMEOUT_MS / 1000}s` : "could not reach OpenServ";
-      throw new ReasoningError(`SERV Graph Sharding ${reason}`);
-    });
-    if (!response.ok) throw new ReasoningError(`SERV Graph Sharding returned HTTP ${response.status}`);
+    if (this.outage) {
+      throw new ReasoningError(`Skipping graph for this negotiation because an earlier round failed. ${this.outage}`);
+    }
 
-    const result = GraphResponse.safeParse(await response.json().catch(() => null));
+    const signal = AbortSignal.timeout(SERV_TIMEOUT_MS);
+    let response: Response;
+    let body: unknown;
+    try {
+      response = await fetch(`${SERV_BASE_URL}/responses`, {
+        method: "POST",
+        signal,
+        redirect: "error",
+        headers: { Authorization: `Bearer ${this.apiKey}`, "Content-Type": "application/json" },
+        // Graphs read JSON from instructions and use the output schema saved in the console.
+        body: JSON.stringify({ model: this.model, instructions: JSON.stringify(graphInput) }),
+      });
+      if (!response.ok) {
+        const reason = `SERV Graph Sharding returned HTTP ${response.status}`;
+        if (response.status === 408 || response.status === 429 || response.status >= 500) {
+          this.stopForThisNegotiation(reason);
+        }
+        throw new ReasoningError(reason);
+      }
+      body = await response.json();
+    } catch (error) {
+      if (error instanceof ReasoningError) throw error;
+      if (signal.aborted || (error instanceof Error && error.name === "TimeoutError")) {
+        this.stopForThisNegotiation(`SERV Graph Sharding timed out after ${SERV_TIMEOUT_MS / 1000}s`);
+      }
+      if (error instanceof SyntaxError) throw new ReasoningError("SERV Graph Sharding returned invalid JSON");
+      this.stopForThisNegotiation("SERV Graph Sharding could not reach OpenServ");
+    }
+
+    const result = GraphResponse.safeParse(body);
     if (!result.success) throw new ReasoningError("SERV Graph Sharding did not return a completed run");
 
     const text = result.data.output

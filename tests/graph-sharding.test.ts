@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { resetRateLimits } from "../lib/server/rate-limit";
 import { POST } from "../app/api/negotiate/route";
 import { signShoppingList } from "../lib/server/shopping-list";
 import type { FeedEvent } from "../lib/types";
@@ -20,6 +21,7 @@ async function negotiate(list?: ReturnType<typeof signShoppingList>): Promise<Fe
 
 describe("Graph Sharding negotiation", () => {
   beforeEach(() => {
+    resetRateLimits();
     fetchGraph.mockReset();
     vi.stubGlobal("fetch", fetchGraph);
     vi.stubEnv("SERV_NEGOTIATION_GRAPH_ID", "gr_melit_test");
@@ -89,6 +91,50 @@ describe("Graph Sharding negotiation", () => {
       fallbackReason: "SERV Graph Sharding did not return a completed run",
     });
     expect(round?.round.decision.graphRun).toBeUndefined();
+  });
+
+  it.each([429, 503])("skips repeat graph calls after HTTP %i and respects the signed cap", async (status) => {
+    fetchGraph.mockImplementation(async () => new Response(null, { status }));
+    const list = signShoppingList([{ name: "Wireless Earbuds", maxPrice: 20_00, quantity: 1 }]);
+    const events = await negotiate(list);
+    const rounds = events.filter((event) => event.type === "round");
+
+    expect(rounds.length).toBeGreaterThan(1);
+    expect(fetchGraph).toHaveBeenCalledOnce();
+    for (const { round } of rounds) {
+      expect(round.decision.source).toBe("fallback");
+      expect(round.decision.fallbackReason).toContain(`HTTP ${status}`);
+      expect(round.decision.offerPriceCents).toBeLessThanOrEqual(20_00);
+    }
+    expect(events.some((event) => event.type === "purchased")).toBe(false);
+  });
+
+  it("keeps network errors private and continues within the signed spending limit", async () => {
+    fetchGraph.mockRejectedValue(new TypeError("private network details"));
+    const list = signShoppingList([{ name: "Wireless Earbuds", maxPrice: 95_00, quantity: 1 }]);
+    const events = await negotiate(list);
+    expect(fetchGraph).toHaveBeenCalledOnce();
+    expect(JSON.stringify(events)).not.toContain("private network details");
+    expect(events.find((event) => event.type === "purchased")?.entry.paidCents).toBeLessThanOrEqual(95_00);
+  });
+
+  it("recovers on the next negotiation after a timeout reading the response body", async () => {
+    const list = signShoppingList([{ name: "Wireless Earbuds", maxPrice: 95_00, quantity: 1 }]);
+    const stalled = new Response();
+    vi.spyOn(stalled, "json").mockRejectedValue(new DOMException("Timeout", "TimeoutError"));
+    fetchGraph.mockResolvedValueOnce(stalled);
+    const first = await negotiate(list);
+    expect(first.find((event) => event.type === "round")?.round.decision.fallbackReason).toContain("timed out");
+    expect(fetchGraph).toHaveBeenCalledOnce();
+
+    const proposal = { action: "accept", offerPrice: 129, reasoning: ["Accept."], confidence: 0.8 };
+    fetchGraph.mockResolvedValueOnce(Response.json({
+      status: "completed",
+      output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: JSON.stringify(proposal) }] }],
+    }));
+    const second = await negotiate(list);
+    expect(second.find((event) => event.type === "round")?.round.decision.source).toBe("serv");
+    expect(second.find((event) => event.type === "purchased")?.entry.paidCents).toBe(95_00);
   });
 
   it("blocks purchases with no saved list before calling the graph", async () => {

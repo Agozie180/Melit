@@ -2,6 +2,12 @@
 
 Melit runs a saved OpenServ graph for each negotiation round when `SERV_NEGOTIATION_GRAPH_ID` is set. Scripts compute price bounds and validate the proposal, Jev selects the route, and GPT-6-Luna handles explanations and counteroffer pricing. Melit checks the signed shopping list, quantity, and $300 weekly cap on the server before payment.
 
+## Recovery during an outage
+
+If OpenServ times out, loses the connection, or returns HTTP 408, 429 or 5xx, Melit uses its local pricing heuristic for the rest of that negotiation. Later rounds skip the network call and show the earlier failure in the feed. A new negotiation tries the graph again. An incomplete or malformed decision affects only its own round.
+
+Fallback offers can still lead to a purchase. The signed list, quantity, price and weekly spending checks still apply.
+
 ## Verified run
 
 On 4 December 2026, Melit's negotiation adapter sent a mock wireless-earbuds round to `gr_fd84e60fc003470c`. Jev selected the offer branch and GPT-6-Luna proposed **$81.40** against a **$129.00** ask. The eight-step run used 4,748 input tokens and 236 output tokens, and OpenServ recorded **$0.000607** in inference costs. The sample exercised the price proposal stage. [OpenServ console run (workspace sign-in)](https://console.openserv.ai/graphs?graph=6b1294d6e160a7cb115e49b4&run=f8aced57-ae3b-4fa4-a1c8-24c4a849a483)
